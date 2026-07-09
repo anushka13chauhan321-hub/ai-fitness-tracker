@@ -1,0 +1,6 @@
+# Excludes for building the standalone frontend image (context = ./frontend).
+node_modules/
+dist/
+.vite/
+.env
+*.md

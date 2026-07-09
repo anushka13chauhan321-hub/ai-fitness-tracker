@@ -1,0 +1,50 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# One managed PostgreSQL + one Docker web service that serves BOTH the API and
+# the built SPA on a single origin. Deploy: Render Dashboard → New → Blueprint →
+# connect this repo → Apply. Everything below is wired automatically.
+
+databases:
+  - name: fitness-db
+    databaseName: fitness_tracker
+    user: fitness_user
+    plan: free              # Render free Postgres (expires ~90 days; upgrade for prod)
+
+services:
+  - type: web
+    name: fitness-tracker
+    runtime: docker
+    plan: free              # free web service sleeps after ~15 min idle (cold start)
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    # A Persistent Disk keeps uploaded avatars across deploys/restarts. Disks are
+    # a PAID feature — uncomment on a paid plan (free tier storage is ephemeral).
+    # disk:
+    #   name: uploads
+    #   mountPath: /app/uploads
+    #   sizeGB: 1
+    envVars:
+      # DB connection — pulled straight from the managed database above.
+      - key: POSTGRES_HOST
+        fromDatabase: { name: fitness-db, property: host }
+      - key: POSTGRES_PORT
+        fromDatabase: { name: fitness-db, property: port }
+      - key: POSTGRES_USER
+        fromDatabase: { name: fitness-db, property: user }
+      - key: POSTGRES_PASSWORD
+        fromDatabase: { name: fitness-db, property: password }
+      - key: POSTGRES_DB
+        fromDatabase: { name: fitness-db, property: database }
+      # Auth secret — generated once by Render and kept stable across deploys.
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "60"
+      # Uvicorn workers. Note: the app's rate limiter is in-memory (per worker),
+      # so keep this modest unless you move rate limiting to a shared store.
+      - key: WEB_CONCURRENCY
+        value: "2"
+      # Same-origin deploy → no cross-origin requests → CORS allow-list can be
+      # empty. Add your custom domain here (comma-separated) if you split hosts.
+      - key: BACKEND_CORS_ORIGINS
+        value: ""

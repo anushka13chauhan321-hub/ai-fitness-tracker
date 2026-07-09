@@ -1,0 +1,10 @@
+# Excludes for building the standalone backend image (context = ./backend).
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.env
+uploads/
+.pytest_cache/
+tests/
+*.md

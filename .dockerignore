@@ -1,0 +1,29 @@
+# Build context excludes for the combined root Dockerfile (context = repo root).
+# Keeps local dev cruft and — critically — real secrets (backend/.env) and the
+# huge, wrong-platform backend/venv out of the image.
+
+# Python
+**/__pycache__/
+**/*.py[cod]
+backend/venv/
+backend/.venv/
+backend/uploads/
+
+# Secrets / local env (Render injects env vars; never bake these in)
+backend/.env
+frontend/.env
+
+# Node / frontend build artifacts (rebuilt inside the image)
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# VCS / editor / OS / CI / docs (not needed at runtime)
+.git/
+.github/
+**/.vscode/
+**/.idea/
+**/.DS_Store
+docs/
+*.md
+start.ps1
