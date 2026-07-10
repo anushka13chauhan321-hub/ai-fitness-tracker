@@ -104,8 +104,10 @@ export default function WaterTracker() {
     if (!validate()) return;
     setSaving(true);
     const payload = {
-      glasses: Number(form.glasses),
-      quantity_ml: Number(form.quantity_ml),
+      // Round to whole numbers — these are integer fields on the backend, so a
+      // manually typed decimal (e.g. 2.5) would otherwise be rejected with 422.
+      glasses: Math.round(Number(form.glasses)),
+      quantity_ml: Math.round(Number(form.quantity_ml)),
       date: form.date,
     };
     try {

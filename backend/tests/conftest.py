@@ -6,6 +6,12 @@ test suite runs without a live PostgreSQL server.
 import os
 import tempfile
 
+# Tests run in debug mode so the reset/verify flows can read the echoed token and
+# endpoint rate limiting is skipped (the suite registers many users quickly). Must
+# be set before app config is imported. The RateLimiter unit test hits the limiter
+# directly, so it still verifies enforcement.
+os.environ["DEBUG"] = "true"
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine

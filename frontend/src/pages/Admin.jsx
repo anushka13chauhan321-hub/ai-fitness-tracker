@@ -39,8 +39,12 @@ export default function Admin() {
       setLogs(l);
       setState("ready");
     } catch (err) {
-      if (err?.response?.status === 403) setState("denied");
-      else toast.error(getErrorMessage(err, "Failed to load admin data."));
+      if (err?.response?.status === 403) {
+        setState("denied");
+      } else {
+        toast.error(getErrorMessage(err, "Failed to load admin data."));
+        setState("error");
+      }
     }
   }, [toast]);
 
@@ -111,6 +115,30 @@ export default function Admin() {
         <div className="mt-5">
           <PrimaryButton onClick={claim} disabled={claiming}>
             {claiming ? "Claiming…" : "Claim admin access"}
+          </PrimaryButton>
+        </div>
+      </div>
+    );
+  }
+
+  if (state === "error") {
+    return (
+      <div className="mx-auto max-w-lg animate-fade-in rounded-2xl border border-slate-200 bg-white p-8 text-center dark:border-slate-700 dark:bg-slate-800">
+        <p className="text-4xl">⚠️</p>
+        <h2 className="mt-3 text-xl font-bold text-slate-800 dark:text-slate-100">
+          Couldn't load the admin panel
+        </h2>
+        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+          Something went wrong loading admin data. Please try again.
+        </p>
+        <div className="mt-5">
+          <PrimaryButton
+            onClick={() => {
+              setState("loading");
+              loadAll(search);
+            }}
+          >
+            Retry
           </PrimaryButton>
         </div>
       </div>

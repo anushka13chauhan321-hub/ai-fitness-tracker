@@ -40,10 +40,13 @@ services:
         generateValue: true
       - key: ACCESS_TOKEN_EXPIRE_MINUTES
         value: "60"
-      # Uvicorn workers. Note: the app's rate limiter is in-memory (per worker),
-      # so keep this modest unless you move rate limiting to a shared store.
+      # Single worker so the in-memory rate limiter stays consistent (a shared
+      # store like Redis would be needed to scale past one worker).
       - key: WEB_CONCURRENCY
-        value: "2"
+        value: "1"
+      # Production security posture: never echo reset tokens; enforce rate limits.
+      - key: DEBUG
+        value: "false"
       # Same-origin deploy → no cross-origin requests → CORS allow-list can be
       # empty. Add your custom domain here (comma-separated) if you split hosts.
       - key: BACKEND_CORS_ORIGINS

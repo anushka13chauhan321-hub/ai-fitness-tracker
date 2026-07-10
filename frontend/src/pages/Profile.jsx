@@ -19,6 +19,7 @@ export default function Profile() {
 
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [form, setForm] = useState(null);
   const [savingProfile, setSavingProfile] = useState(false);
 
@@ -30,6 +31,7 @@ export default function Profile() {
 
   async function load() {
     setLoading(true);
+    setLoadError(false);
     try {
       const p = await profileApi.get();
       setProfile(p);
@@ -42,6 +44,7 @@ export default function Profile() {
         activity_level: p.activity_level || "",
       });
     } catch (err) {
+      setLoadError(true);
       toast.error(getErrorMessage(err, "Failed to load profile."));
     } finally {
       setLoading(false);
@@ -123,6 +126,25 @@ export default function Profile() {
       toast.error(getErrorMessage(err, "Could not delete account."));
       setDeleting(false);
     }
+  }
+
+  if (loadError && !form) {
+    return (
+      <div className="mx-auto max-w-3xl">
+        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center dark:border-slate-700 dark:bg-slate-800">
+          <p className="text-4xl">⚠️</p>
+          <h2 className="mt-3 text-xl font-bold text-slate-800 dark:text-slate-100">
+            Couldn't load your profile
+          </h2>
+          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+            Please try again.
+          </p>
+          <div className="mt-5">
+            <PrimaryButton onClick={load}>Retry</PrimaryButton>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (loading || !form) {

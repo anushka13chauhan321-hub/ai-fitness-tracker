@@ -93,6 +93,11 @@ export default function GoalTracker() {
     return v === "" ? null : Number(v);
   }
 
+  function intNum(v) {
+    // Integer backend fields — round so a typed decimal doesn't trigger a 422.
+    return v === "" ? null : Math.round(Number(v));
+  }
+
   function validate() {
     const e = {};
     const targets = [
@@ -124,9 +129,9 @@ export default function GoalTracker() {
     const payload = {
       target_weight: num(form.target_weight),
       target_calories: num(form.target_calories),
-      target_water: num(form.target_water),
-      target_workouts_per_week: num(form.target_workouts_per_week),
-      target_steps: num(form.target_steps),
+      target_water: intNum(form.target_water),
+      target_workouts_per_week: intNum(form.target_workouts_per_week),
+      target_steps: intNum(form.target_steps),
       deadline: form.deadline || null,
       status: form.status,
     };

@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_active_user
+from app.core.config import settings
 from app.core.auth_tokens import (
     RESET_TOKEN_EXPIRE_HOURS,
     VERIFY_TOKEN_EXPIRE_HOURS,
@@ -88,7 +89,8 @@ def refresh_access_token(
     request: Request,
     db: Session = Depends(get_db),
 ):
-    _refresh_limiter.check(request)
+    if not settings.DEBUG:
+        _refresh_limiter.check(request)
     sub = decode_refresh_token(payload.refresh_token)
     if sub is None:
         raise HTTPException(status_code=401, detail="Invalid refresh token.")
@@ -128,7 +130,8 @@ def forgot_password(
     request: Request,
     db: Session = Depends(get_db),
 ):
-    _forgot_limiter.check(request)
+    if not settings.DEBUG:
+        _forgot_limiter.check(request)
     user = user_crud.get_user_by_email(db, payload.email)
     if user is None:
         # Return 200 with no token so the response can't be used to enumerate
@@ -146,7 +149,10 @@ def forgot_password(
     )
     return TokenAction(
         message="If that email is registered, a reset token has been sent.",
-        token=token,
+        # Only expose the token in dev/test. In production it must be delivered
+        # out-of-band (email); echoing it here would let anyone who knows an
+        # email address reset that account's password and take it over.
+        token=token if settings.DEBUG else "",
     )
 
 

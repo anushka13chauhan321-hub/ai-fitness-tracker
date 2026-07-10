@@ -96,6 +96,11 @@ async def upload_picture(
 ):
     if file.content_type not in ALLOWED_IMAGE_TYPES:
         raise HTTPException(status_code=400, detail="Unsupported image type.")
+    # Reject oversized uploads up front (Content-Length) so a huge body isn't
+    # fully buffered into memory before the size check runs.
+    declared = request.headers.get("content-length")
+    if declared and declared.isdigit() and int(declared) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=400, detail="File too large (max 5 MB).")
     content = await file.read()
     if len(content) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=400, detail="File too large (max 5 MB).")
@@ -108,7 +113,9 @@ async def upload_picture(
         fh.write(content)
 
     account = account_service.get_or_create_account(db, current_user.id)
-    account.profile_picture = path
+    # Store a URL path (forward slashes) so the avatar resolves on every OS;
+    # os.path.join yields backslashes on Windows and breaks the image URL.
+    account.profile_picture = f"uploads/avatars/{fname}"
     db.add(account)
     db.commit()
     db.refresh(account)

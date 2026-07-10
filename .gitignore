@@ -8,6 +8,9 @@ venv/
 # Env files
 .env
 
+# Uploaded user content (avatars) — runtime data, not source
+uploads/
+
 # Node
 node_modules/
 dist/

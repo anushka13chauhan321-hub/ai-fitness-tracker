@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
+    # Dev/test only. When true, password-reset tokens are echoed in API responses
+    # and endpoint rate limiting is relaxed. MUST stay false in production.
+    DEBUG: bool = False
+
     @field_validator("BACKEND_CORS_ORIGINS", mode="before")
     @classmethod
     def assemble_cors_origins(cls, v):

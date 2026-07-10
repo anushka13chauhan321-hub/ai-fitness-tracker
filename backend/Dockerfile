@@ -23,4 +23,6 @@ EXPOSE 8000
 
 # Apply migrations then start the API. Binds $PORT if the platform sets one
 # (Render/Heroku), defaulting to 8000 for docker-compose / local use.
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers ${WEB_CONCURRENCY:-2}"]
+# --proxy-headers/--forwarded-allow-ips so request.client.host is the real client
+# IP behind a reverse proxy (correct rate-limiting + audit logging).
+CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers ${WEB_CONCURRENCY:-1} --proxy-headers --forwarded-allow-ips='*'"]
