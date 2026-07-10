@@ -16,6 +16,10 @@
 
 This document answers four questions: **what** it is, **why** it was built, **how** it works, and **how** to use, maintain, and extend it. Deep-dive references live in [`docs/`](docs/).
 
+![AI Fitness Tracker — dashboard](docs/images/dashboard.png)
+
+> _The dashboard: a live daily overview — current vs. target weight, calories in/out, water, workouts, weekly/monthly progress, and a goal-completion ring._
+
 ---
 
 ## 1. What is the project?
@@ -42,6 +46,11 @@ deployment.
 | **Profile** | Edit profile (height/age/gender/activity), change password, upload avatar, delete account |
 | **Admin panel** | Role-guarded stats, user management (activate/deactivate/delete), and audit logs |
 | **UX** | Responsive layout, mobile drawer, dark mode (persisted), toasts, loading skeletons, error + retry states |
+
+<p align="center">
+  <img src="docs/images/login.png" width="72%" alt="Sign-in screen" /><br/>
+  <em>The sign-in screen (React + Tailwind), served from the same FastAPI origin in production.</em>
+</p>
 
 ---
 
@@ -96,6 +105,18 @@ cross-service URL wiring).
 
 Full diagram & request lifecycle: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
+```mermaid
+flowchart TB
+    B["Browser — React SPA (Vite + Tailwind)"]
+    B -- "HTTPS + Bearer JWT" --> API
+    subgraph S["FastAPI service on Render — single origin"]
+        API["/api/v1/* — REST API"]
+        UP["/uploads/* — avatars"]
+        SPA["other paths → SPA index.html"]
+    end
+    API --> DB[("PostgreSQL — managed")]
+```
+
 ### Request lifecycle
 
 1. On login/register the SPA stores a JWT in `localStorage`; an axios interceptor
@@ -121,6 +142,20 @@ models/  →  schemas/  →  crud/  →  services/  →  api/routes/  →  api/r
 fields); workouts, diets, water, weight, goals, reminders hang off the user; plus
 `notification_settings`, `auth_tokens`, `audit_logs`. Full ER diagram:
 [`docs/ER_DIAGRAM.md`](docs/ER_DIAGRAM.md).
+
+```mermaid
+erDiagram
+    USERS ||--|| USER_ACCOUNTS : "extends 1:1"
+    USERS ||--o{ WORKOUTS : logs
+    USERS ||--o{ DIETS : logs
+    USERS ||--o{ WATER_INTAKES : logs
+    USERS ||--o{ WEIGHT_ENTRIES : logs
+    USERS ||--o{ GOALS : sets
+    USERS ||--o{ REMINDERS : schedules
+    USERS ||--|| NOTIFICATION_SETTINGS : configures
+    USERS ||--o{ AUTH_TOKENS : "verify / reset"
+    USERS ||--o{ AUDIT_LOGS : acts
+```
 
 ### Key mechanisms
 
