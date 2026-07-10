@@ -63,10 +63,13 @@ CRUD under `/workouts`, `/diets`, `/water`, `/weights` (list supports filtering)
 | POST | `/auth/forgot-password` | Issue reset token (rate-limited) |
 | POST | `/auth/reset-password` | Reset with token |
 
-> No email server is configured, so verification/reset endpoints return the token
-> in the response for development. Wire up an email provider for production.
-> `forgot-password` always returns `200` (with an empty `token` for unknown emails)
-> so responses can't be used to enumerate registered accounts.
+> No email server is configured. In **development** (`DEBUG=true`) the verification
+> and reset endpoints return the token in the response for convenience. In
+> **production** (`DEBUG=false`, the default) the reset token is **never** returned
+> — wire up an email provider to deliver it out-of-band. `forgot-password` always
+> returns `200` (empty `token` for unknown emails, and no token at all in
+> production) so responses can't be used to enumerate accounts or take one over by
+> email alone.
 
 ## Admin (Module 4)
 Requires an admin account (`POST /admin/claim` grants the first admin).

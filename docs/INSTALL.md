@@ -15,7 +15,7 @@ pip install -r requirements.txt -r requirements-dev.txt
 
 cp .env.example .env               # edit DB credentials + SECRET_KEY
 # Start Postgres and create the database, then:
-alembic upgrade head               # applies 0001 → 0004
+alembic upgrade head               # applies 0001 → 0005
 uvicorn app.main:app --reload      # http://localhost:8000  (docs at /docs)
 ```
 

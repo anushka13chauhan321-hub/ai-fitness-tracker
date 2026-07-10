@@ -4,6 +4,9 @@ Full-stack fitness tracking application.
 
 **Stack:** React + Vite + Tailwind (frontend) · FastAPI + SQLAlchemy (backend) · PostgreSQL · JWT auth · Alembic migrations.
 
+📖 **Full documentation:** [DOCUMENTATION.md](DOCUMENTATION.md) — what the project is, why it was built, how it works, and how to use / maintain / extend it.
+🌐 **Live demo:** https://fitness-tracker-ryzc.onrender.com
+
 > This is the **foundation** build: project structure, authentication (register/login/JWT), and the core UI shell (login, register, dashboard, navbar, sidebar). Workout, Diet, Analytics, and AI features are intentionally **not** implemented yet.
 
 ---
